@@ -1,131 +1,256 @@
-# honey
+# ⚡ RAIDTECH HUB
 
-_A sweet dashboard I use on my homeserver with some self-hosted stuff..._
+### Your self-hosted services, unified.
 
-honey is written in **pure** `HTML` `CSS` `JS` so dynamic backend or special webserver configuration is not required.
-It works out-of-the-box as all operations are done client-side.
+<p align="center">
+  <img src="public/img/icon.png" width="110" alt="Raidtech Hub">
+</p>
 
-<font size="4">**[📺 Live demo](https://honeyy.vercel.app/)**</font>
+<p align="center">
+  <strong>One interface. One ecosystem. Full control.</strong>
+</p>
 
-<img src="screenshot.jpg" style="width: 720px">
+<p align="center">
+  <img src="https://img.shields.io/badge/RAIDTECH-HUB-8B5CF6?style=for-the-badge">
+  <img src="https://img.shields.io/badge/SELF--HOSTED-YES-22C55E?style=for-the-badge">
+  <img src="https://img.shields.io/badge/DOCKER-SUPPORTED-2496ED?style=for-the-badge&logo=docker&logoColor=white">
+</p>
 
+---
 
-## 🚀 Installation
+## 🚀 About
 
-### 🕸️ On existing webserver
+**Raidtech Hub** is a customized self-hosted dashboard developed as part of the Raidtech ecosystem.
 
-1. Download latest prebuilt archive from **[Releases](https://github.com/dani3l0/honey/releases)**.
+It provides a centralized interface to access services, manage applications and monitor infrastructure.
 
-2. Extract downloaded archive to your webserver root.
+Built around simplicity, customization and control, Raidtech Hub brings together essential tools for managing a self-hosted environment.
 
-3. You're done!
+## ✨ Features
 
+| Feature | Description |
+|---|---|
+| 🏠 Dashboard | Centralized access to services |
+| ⚙️ Administration | Manage and configure applications |
+| 📊 Monitoring | Uptime Kuma integration |
+| 🔄 Synchronization | Synchronize managed monitors with the public status page |
+| 🔐 Authentication | Authentik integration through OpenID Connect |
+| 🎨 Custom UI | Personalized interface, styles and visual components |
+| 🧩 Integrations | Connected services within the Raidtech ecosystem |
 
-### 🐋 via Docker
+## 🔗 Integrations
 
-```
-docker run -p 4173:4173 -v /path/to/config:/app/dist/config ghcr.io/dani3l0/honey:latest
-```
+### Uptime Kuma
 
-- `-p 4173:4173` - exposes HTTP port to your machine
-- `-v /path/to/config:/app/dist/config` - mounts config directory to your local filesystem, missing config files will be created automatically
+Raidtech Hub integrates directly with Uptime Kuma through Socket.IO.
 
-If you have custom icons or background images, you can freely put them in `config` dir.
-Just remember to provide valid URLs (with `/config` prefix).
+Implemented capabilities:
 
-_alternatively, use a `docker-compose.yml` file_
+- Create monitoring instances for managed services.
+- Update existing monitor names and URLs.
+- Remove monitors managed by Raidtech Hub.
+- Synchronize monitors with the Raidtech public status page.
+- Preserve existing status page groups and monitor memberships.
+- Reuse existing monitors when possible.
 
+### Authentik
 
-## ⚙️ Configuration
+Authentication is handled through OpenID Connect (OIDC), using `openid-client`.
 
-Configuration file is located at `config/config.json`.
+The integration provides centralized authentication through an Authentik identity provider.
 
+## 🛠️ Technology Stack
 
-### 📱 Tweaking the user interface
+| Component | Technology |
+|---|---|
+| Runtime | Node.js 26 |
+| Frontend build | Vite 5 |
+| Backend | Express 5 |
+| Authentication | OpenID Connect |
+| Monitoring communication | Socket.IO Client |
+| HTTP security | Helmet |
+| Session management | Express Session |
+| Deployment | Docker |
+| Version control | Git / GitHub |
 
-The following keys are available under `ui` section.
-Some of them are listed in _Settings_ page and can be customized by end-user.
+## 🏗️ Architecture
 
-| Key name				| Description																								| in Settings	 |
-|-----------------------|-----------------------------------------------------------------------------------------------------------|----------------|
-| `name`				| Name shown at the main screen and the tab title.															|		❌		|
-| `desc`				| Short description shown under title at the main screen.													|		❌		|
-| `icon`				| Icon shown at the main screen and as site's favicon.														|		❌		|
-| `wallpaper`			| Background image visible when dark mode is disabled.														|		❌		|
-| `wallpaper_dark`		| Background image visible when dark mode is enabled.														|		❌		|
-| `dark_mode`			| Tells whether dark mode is enabled by default. (Available values: `Auto`,`Off`,`On`)						|		✅		|
-| `open_new_tab`		| Tells whether clicking on a service will open it in new tab by default.									|		✅		|
-| `ping_dots`			| Enables small dot before service name indicating whether is it available or not.							|		✅		|
-| `blur`				| Tells whether card background blur is enabled by default.													|		✅		|
-| `animations`			| Tells whether UI animations are enabled by default.														|		✅		|
-| `trusted_domains`		| Array of domains (or IP addresses) to no longer be considered as 3rd-parties. RegExp is fully supported.	|		✅		|
-
-
-### 🔗 Adding custom services
-
-`services` section is an array containing objects. Object's structure looks like this:
-
-| Key name			| Description																	|
-|-------------------|-------------------------------------------------------------------------------|
-| `name`			| Your service's name.															|
-| `desc`			| Short description shown under service's name.									|
-| `href`			| URL address of your service. It is directly passed to `<a>` tag.				|
-| `icon`			| Path to an icon of your service.												|
-
-Example:
-```
-...
-{
-	"name": "CalDav",
-	"desc": "Simple CalDav server for calendar sync between various devices.",
-	"href": "caldav",
-	"icon": "img/preview/caldav.png"
-},
-...
-```
-
-
-## 🛠️ Development
-
-honey is built on top of [Vite.js](https://vitejs.dev/). This tool allows faster development and offers various optimizations.
-
-How to prepare a development environment:
-
-```
-# Download the source code
-git clone https://github.com/dani3l0/honey && cd honey
-
-# Install required modules
-npm i
-```
-
-
-### 🗼 Live server
-
-**For coding.** This will spin up a HTTP server on **[localhost:5173](http://localhost:5173/)**. Each time source file is saved, UI will automatically hot-reload so there is no need for `ALT+TAB` and `F5`.
-
-```
-npm run dev
+```text
+                   USER
+                     |
+                     v
+             +---------------+
+             |  RAIDTECH HUB |
+             |               |
+             |  Dashboard    |
+             |  Backend API  |
+             +-------+-------+
+                     |
+           +---------+---------+
+           |                   |
+           v                   v
+     +-----------+       +-----------+
+     | Authentik |       | Uptime    |
+     | OIDC      |       | Kuma      |
+     +-----------+       +-----+-----+
+                               |
+                               v
+                       +---------------+
+                       | Raidtech      |
+                       | Status Page   |
+                       +---------------+
 ```
 
+## 📦 Installation
 
-### 🏗️ Build
+### Requirements
 
-**Prepare project for production.** This command will link and optimize project assets to take less space and require less bandwith. Prebuilt assets will be stored in `dist` directory and are ready to be put in a webserver root.
+- Docker
+- Git
+- An Authentik instance for OIDC authentication
+- An Uptime Kuma instance for monitoring integration
 
+### Clone the repository
+
+```bash
+git clone https://github.com/raidoudou/raidtech-hub.git
+cd raidtech-hub
 ```
-npm run build
+
+### Build the custom Docker image
+
+```bash
+docker build -t raidtech-hub:latest .
 ```
 
+### Prepare the configuration
 
-## 🤝 Credits
+Create the persistent configuration directory:
 
-Of course, some third-party resources are used in this project. I kanged them for self-hosting, easier development and to avoid compatibility issues.
+```bash
+mkdir -p config
+```
 
-- **[Material Icons](https://github.com/materialos/android-icon-pack/)**, for app icons at _Services_ page
+The default configuration is provided in `public/config/config.json`.
 
-- **[Google Fonts](https://fonts.google.com/)**, for material icons on buttons and Quicksand font
+At startup, `entrypoint.sh` copies the default configuration into the application directory without overwriting files that already exist.
 
-- **honey icon** - random icon found in DuckDuckGo Images
+### Configure environment variables
 
-- **Wallpapers** - very nice background images kanged from [wallhaven](https://wallhaven.cc/)
+Create a local `.env` file containing the required settings:
+
+```dotenv
+OIDC_ISSUER=
+OIDC_CLIENT_ID=
+OIDC_CLIENT_SECRET=
+OIDC_REDIRECT_URI=
+SESSION_SECRET=
+
+KUMA_URL=
+KUMA_USERNAME=
+KUMA_PASSWORD=
+```
+
+Fill in the values for your own environment.
+
+**Never commit this file or share its contents.**
+
+### Run the container
+
+```bash
+docker run -d \
+  --name raidtech-hub \
+  --restart unless-stopped \
+  -p 4173:4173 \
+  -v "$(pwd)/config:/app/dist/config" \
+  --env-file .env \
+  raidtech-hub:latest
+```
+
+The application listens on port **4173**.
+
+## 🔐 Configuration Reference
+
+### Authentication
+
+| Variable | Description |
+|---|---|
+| `OIDC_ISSUER` | Authentik OpenID Connect issuer URL |
+| `OIDC_CLIENT_ID` | OIDC application client ID |
+| `OIDC_CLIENT_SECRET` | OIDC client secret |
+| `OIDC_REDIRECT_URI` | Authentication callback URL |
+| `SESSION_SECRET` | Express session signing secret |
+
+All five variables are required for OIDC initialization.
+
+### Uptime Kuma
+
+| Variable | Description |
+|---|---|
+| `KUMA_URL` | Uptime Kuma instance URL |
+| `KUMA_USERNAME` | Uptime Kuma username |
+| `KUMA_PASSWORD` | Uptime Kuma password |
+
+The monitoring integration requires these three variables.
+
+### Configuration files
+
+The application reads its configuration from:
+
+```text
+/app/dist/config/config.json
+```
+
+The Docker image provides a default configuration through:
+
+```text
+public/config/config.json
+```
+
+For persistent configuration, mount a host directory at `/app/dist/config`.
+
+## 🐳 Docker Details
+
+The custom Docker image:
+
+1. Uses Node.js 26 Alpine.
+2. Installs dependencies with `npm ci`.
+3. Builds the frontend with Vite.
+4. Initializes the configuration directory.
+5. Starts the Express backend.
+
+The container exposes port `4173`.
+
+### Health check
+
+The Docker image includes a health check against:
+
+```text
+http://127.0.0.1:4173/api/health
+```
+
+## 💾 Backup & Version Control
+
+Raidtech Hub source code is maintained in a private GitHub repository.
+
+**Repository:** [raidoudou/raidtech-hub](https://github.com/raidoudou/raidtech-hub)
+
+Git is used to track changes and preserve the development history.
+
+Sensitive configuration, environment files and local runtime data are excluded through `.gitignore`.
+
+## 🧭 Project Vision
+
+Raidtech Hub is part of the wider **Raidtech ecosystem**.
+
+The objective is to create a unified environment for accessing, managing and monitoring self-hosted applications.
+
+A centralized experience, designed around infrastructure ownership and flexibility.
+
+---
+
+<p align="center">
+  <strong>RAIDTECH</strong>
+  <br>
+  <sub>Built for self-hosting. Designed for control.</sub>
+</p>

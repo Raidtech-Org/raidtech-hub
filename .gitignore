@@ -1,0 +1,29 @@
+# Dépendances et fichiers générés
+node_modules/
+dist/
+
+# Configurations et données locales
+config/
+test-config/
+data/
+logs/
+*.log
+*.pid
+
+# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Anciennes versions et sauvegardes locales
+*.backup
+*.backup-*
+*.before-*
+*.oidc-working

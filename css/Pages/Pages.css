@@ -1,0 +1,394 @@
+@import url(Home.css);
+@import url(Services.css);
+@import url(More/More.css);
+@import url(Admin.css);
+
+.page {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    max-width: 920px;
+    height: 100vh;
+    height: 100dvh;
+    transform: translateX(-50%);
+    overflow-y: scroll;
+    transition: top .4s, opacity .4s, visibility .4s, color .3s;
+}
+
+.page:not(.home) {
+    box-sizing: border-box;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.page:not(.current) {
+    top: 240px;
+    visibility: hidden;
+    opacity: 0;
+}
+
+.wrapper {
+    box-shadow: 2px 2px 8px #0003;
+    background: var(--background);
+    padding: 3px;
+    backdrop-filter: var(--blur);
+    border-radius: 24px;
+    margin: -4px 12px 16px;
+    text-align: center;
+    overflow: hidden;
+    min-width: 340px;
+    transition: background .2s, transform .4s, backdrop-filter .6s;
+}
+
+/* ========================================
+   Bouton Retour
+======================================== */
+
+.back {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    margin: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 24px;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: none;
+}
+
+.back > i {
+    appearance: none;
+    -webkit-appearance: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 56px;
+    height: 56px;
+    box-sizing: content-box;
+    margin: 0;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    outline: none;
+    border-radius: 24px;
+    color: var(--color);
+    background: var(--background);
+    box-shadow: 2px 2px 8px #0002;
+    backdrop-filter: var(--blur);
+    cursor: pointer;
+    transition: background .22s ease, transform .22s ease, box-shadow .22s ease;
+}
+
+.back > i:after {
+    content: "chevron_left";
+    position: static;
+    transform: none;
+}
+
+/* ========================================
+   En-têtes
+======================================== */
+
+.header {
+    display: flex;
+    align-items: center;
+    margin: 20px 20px 16px;
+}
+
+.header i {
+    margin-top: 1px;
+    margin-right: 10px;
+}
+
+.header .text {
+    font-size: 26px;
+}
+
+/* ========================================
+   Sous-menus
+======================================== */
+
+.subswitch {
+    display: flex;
+    background: var(--bg2);
+    transition: background .2s;
+    margin: 16px 24px 0;
+    z-index: 1;
+    padding: 4px;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    --id: inherit;
+}
+
+.subswitch::before {
+    content: " ";
+    z-index: -1;
+    position: absolute;
+    top: 4px;
+    left: calc(var(--id) / var(--switches) * 100% + 4px - 4px * var(--id));
+    width: calc(100% / var(--switches) - 4px);
+    height: calc(100% - 8px);
+    opacity: .25;
+    background: var(--color2);
+    border-radius: 12px;
+    transition: left .3s, background .3s;
+}
+
+.subswitch div {
+    padding: 12px;
+    width: 50%;
+    cursor: pointer;
+}
+
+/* ========================================
+   Responsive tactile
+======================================== */
+
+@media (pointer: coarse) {
+    .main {
+        position: relative;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    .page:not(.home) {
+        left: auto;
+        margin-inline: auto;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        transform: none;
+        display: flow-root;
+        overflow: visible;
+    }
+
+    .page:not(.home).current {
+        position: relative;
+    }
+
+    .page > .wrapper {
+        overflow: clip;
+    }
+}
+
+/* ========================================
+   Interactions générales
+======================================== */
+
+.buttons > div {
+    transition:
+        background .22s ease,
+        transform .22s ease,
+        box-shadow .22s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .buttons > div:hover {
+        background: var(--hover);
+        box-shadow:
+            0 8px 22px #0002,
+            inset 0 0 0 1px var(--hover);
+    }
+}
+
+.buttons > div:active {
+    box-shadow: none;
+}
+
+/* ========================================
+   Boutons Retour et Édition
+======================================== */
+
+/* Bouton Édition : conserver son apparence */
+.back .admin-edit-button {
+    transition:
+        background .22s ease,
+        transform .22s ease,
+        box-shadow .22s ease;
+    border: none !important;
+    outline: none !important;
+}
+
+/* Neutraliser uniquement le fond de l'icône intérieure */
+.back .admin-edit-button i,
+.back .admin-edit-button:hover i,
+.back .admin-edit-button:focus i,
+.back .admin-edit-button:active i {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+
+/* Survol indépendant */
+@media (hover: hover) and (pointer: fine) {
+
+    /* Retour */
+    .back > i:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Édition */
+    .back .admin-edit-button:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Mode clair */
+    body:not(.dark) .back > i:hover,
+    body:not(.dark) .back .admin-edit-button:hover {
+        background: #FFF2 !important;
+    }
+
+    /* Mode sombre */
+    body.dark .back > i:hover,
+    body.dark .back .admin-edit-button:hover {
+        background: #0003 !important;
+        box-shadow: 2px 2px 8px #0002 !important;
+    }
+}
+
+/* Clic */
+.back > i:active,
+.back .admin-edit-button:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+/* Accessibilité */
+@media (prefers-reduced-motion: reduce) {
+    .buttons > div,
+    .back,
+    .back > i,
+    .back .admin-edit-button,
+    .back .admin-edit-button i {
+        transition: none !important;
+    }
+}
+
+/* ========================================
+   Bouton Profil
+======================================== */
+
+#profile-button {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 24px;
+    color: var(--color);
+    background: var(--background);
+    box-shadow: 2px 2px 8px #0002;
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    cursor: pointer;
+    transition: background .22s ease, transform .22s ease, box-shadow .22s ease;
+}
+
+#profile-button i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0;
+    padding: 0;
+    border-radius: 20px;
+    font-size: 24px;
+    font-style: normal;
+    pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #profile-button:hover {
+        transform: translateY(-2px);
+    }
+
+    body:not(.dark) #profile-button:hover {
+        background: #FFF2;
+    }
+
+    body.dark #profile-button:hover {
+        background: #0003;
+        box-shadow: 2px 2px 8px #0002;
+    }
+}
+
+#profile-button:active {
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #profile-button,
+    #profile-button i {
+        transition: none !important;
+    }
+}
+
+/* ========================================
+   Menu Profil
+======================================== */
+
+#profile-menu {
+    position: fixed;
+    top: 94px;
+    right: 20px;
+    z-index: 1001;
+    min-width: 210px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid #8883;
+    border-radius: 18px;
+    background: var(--background);
+    color: var(--color);
+    box-shadow: 0 8px 24px #0003;
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+}
+
+.profile-menu-status {
+    padding: 10px 12px;
+    font-size: 13px;
+    opacity: .65;
+}
+
+#profile-menu button {
+    width: 100%;
+    padding: 11px 12px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--color);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+#profile-menu button:hover {
+    background: var(--hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #profile-menu button {
+        transition: none !important;
+    }
+}

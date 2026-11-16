@@ -921,6 +921,299 @@ app.delete("/api/services/:index", requireSameOrigin, requireAdmin, async (req, 
     }
 })
 
+
+// Raidtech Roadmap : proxy public vers ShipShipShip
+const ROADMAP_API_URL = "https://roadmap.raidtech.xyz/api/events"
+const ROADMAP_CACHE_TTL = 60 * 1000
+const ROADMAP_TIMEOUT = 8000
+
+let roadmapCache = null
+let roadmapCacheExpiresAt = 0
+let roadmapRetryAfter = 0
+
+app.get("/api/roadmap", async (req, res) => {
+    if (roadmapCache && Date.now() < roadmapCacheExpiresAt) {
+        return res.json({
+            events: roadmapCache.events,
+            updatedAt: roadmapCache.updatedAt,
+            stale: false
+        })
+    }
+
+    if (Date.now() < roadmapRetryAfter) {
+        if (roadmapCache) {
+            return res.json({
+                events: roadmapCache.events,
+                updatedAt: roadmapCache.updatedAt,
+                stale: true
+            })
+        }
+
+        return res.status(502).json({
+            error: "Roadmap temporarily unavailable",
+            events: [],
+            stale: true
+        })
+    }
+
+    try {
+        const response = await fetch(ROADMAP_API_URL, {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(ROADMAP_TIMEOUT)
+        })
+
+        if (!response.ok) {
+            throw new Error(`Roadmap API returned HTTP ${response.status}`)
+        }
+
+        const payload = await response.json()
+
+        if (!Array.isArray(payload)) {
+            throw new Error("Invalid Roadmap API response")
+        }
+
+        const events = payload
+            .filter(event => event && event.is_public === true)
+            .map(event => ({
+                id: event.id,
+                title: event.title,
+                slug: event.slug,
+                status: event.status,
+                date: event.date,
+                votes: event.votes,
+                tags: Array.isArray(event.tags)
+                    ? event.tags.map(tag => ({
+                        id: tag.id,
+                        name: tag.name,
+                        color: tag.color
+                    }))
+                    : [],
+                media: event.media,
+                content: event.content,
+                created_at: event.created_at,
+                updated_at: event.updated_at,
+                has_public_url: event.has_public_url,
+                reaction_summary: event.reaction_summary
+                    ? {
+                        total_count: event.reaction_summary.total_count,
+                        reactions: Array.isArray(event.reaction_summary.reactions)
+                            ? event.reaction_summary.reactions.map(reaction => ({
+                                reaction_type: reaction.reaction_type,
+                                count: reaction.count
+                            }))
+                            : []
+                    }
+                    : null
+            }))
+
+        roadmapCache = {
+            events,
+            updatedAt: new Date().toISOString()
+        }
+        roadmapCacheExpiresAt = Date.now() + ROADMAP_CACHE_TTL
+        roadmapRetryAfter = 0
+
+        return res.json({
+            events: roadmapCache.events,
+            updatedAt: roadmapCache.updatedAt,
+            stale: false
+        })
+    } catch (error) {
+        console.error("Roadmap API unavailable:", error.message)
+        roadmapRetryAfter = Date.now() + 30 * 1000
+
+        if (roadmapCache) {
+            return res.json({
+                events: roadmapCache.events,
+                updatedAt: roadmapCache.updatedAt,
+                stale: true
+            })
+        }
+
+        return res.status(502).json({
+            error: "Roadmap temporarily unavailable",
+            events: [],
+            stale: true
+        })
+    }
+})
+
+
+// Raidtech Roadmap : proxy des interactions publiques ShipShipShip
+// L'adresse IP est résolue côté serveur par Express, jamais fournie par le navigateur.
+const ROADMAP_API_BASE = ROADMAP_API_URL.replace(/\/events\/?$/, "")
+
+async function fetchRoadmapAPI(req, endpoint, options = {}) {
+    const hasBody = options.body !== undefined
+    const upstream = await fetch(`${ROADMAP_API_BASE}${endpoint}`, {
+        method: options.method || "GET",
+        headers: {
+            Accept: "application/json",
+            "X-Forwarded-For": req.ip,
+            ...(hasBody ? { "Content-Type": "application/json" } : {})
+        },
+        ...(hasBody ? { body: JSON.stringify(options.body) } : {}),
+        signal: AbortSignal.timeout(ROADMAP_TIMEOUT)
+    })
+
+    const raw = await upstream.text()
+    let data = {}
+    if (raw) {
+        try { data = JSON.parse(raw) }
+        catch { throw new Error("Réponse JSON invalide de ShipShipShip") }
+    }
+    return { status: upstream.status, data }
+}
+
+function validRoadmapEventId(id) {
+    return /^\d+$/.test(String(id || ""))
+}
+
+// Raidtech Roadmap : protection anti-abus des interactions publiques
+
+const roadmapActionLimits = new Map()
+
+const ROADMAP_RATE_WINDOW = 60 * 1000
+const ROADMAP_ALLOWED_ORIGIN = new URL(OIDC_REDIRECT_URI).origin
+
+function roadmapWriteProtection({ maxActions, cooldown }) {
+    return (req, res, next) => {
+        const origin = req.get("Origin")
+
+        if (!origin || origin !== ROADMAP_ALLOWED_ORIGIN) {
+            return res.status(403).json({
+                error: "Origine de requête non autorisée"
+            })
+        }
+
+        const ip = req.ip
+
+        if (!ip) {
+            return res.status(403).json({
+                error: "Identification du client impossible"
+            })
+        }
+
+        const now = Date.now()
+        const key = `${ip}:${req.path.includes("/reactions") ? "reactions" : "votes"}`
+
+        let limit = roadmapActionLimits.get(key)
+
+        if (!limit || now - limit.windowStart >= ROADMAP_RATE_WINDOW) {
+            limit = {
+                windowStart: now,
+                lastAction: 0,
+                count: 0
+            }
+        }
+
+        const elapsed = now - limit.lastAction
+
+        if (limit.lastAction && elapsed < cooldown) {
+            return res.status(429).json({
+                error: "Merci d'attendre avant de recommencer.",
+                retryAfter: Math.ceil((cooldown - elapsed) / 1000)
+            })
+        }
+
+        if (limit.count >= maxActions) {
+            return res.status(429).json({
+                error: "Trop d'actions. Réessayez dans une minute.",
+                retryAfter: Math.ceil(
+                    (ROADMAP_RATE_WINDOW - (now - limit.windowStart)) / 1000
+                )
+            })
+        }
+
+        limit.count++
+        limit.lastAction = now
+        roadmapActionLimits.set(key, limit)
+
+        if (roadmapActionLimits.size > 5000) {
+            for (const [storedKey, value] of roadmapActionLimits) {
+                if (now - value.windowStart >= ROADMAP_RATE_WINDOW) {
+                    roadmapActionLimits.delete(storedKey)
+                }
+            }
+        }
+
+        next()
+    }
+}
+
+app.get("/api/roadmap/:id/state", async (req, res) => {
+    if (!validRoadmapEventId(req.params.id)) {
+        return res.status(400).json({ error: "Identifiant d'événement invalide" })
+    }
+    try {
+        const id = encodeURIComponent(req.params.id)
+        const [vote, reactions] = await Promise.all([
+            fetchRoadmapAPI(req, `/events/${id}/vote-status`),
+            fetchRoadmapAPI(req, `/events/${id}/reactions/me`)
+        ])
+        if (vote.status < 200 || vote.status >= 300 ||
+            reactions.status < 200 || reactions.status >= 300) {
+            return res.status(502).json({ error: "Impossible de récupérer votre état Roadmap" })
+        }
+        return res.json({
+            voted: vote.data?.voted === true,
+            votes: Number.isFinite(Number(vote.data?.votes)) ? Number(vote.data.votes) : null,
+            reactions: Array.isArray(reactions.data?.reactions) ? reactions.data.reactions : []
+        })
+    } catch (error) {
+        console.error("Roadmap state unavailable:", error.message)
+        return res.status(502).json({ error: "État Roadmap temporairement indisponible" })
+    }
+})
+
+app.post("/api/roadmap/:id/vote", roadmapWriteProtection({
+    maxActions: 3,
+    cooldown: 2000
+}), async (req, res) => {
+    if (!validRoadmapEventId(req.params.id)) {
+        return res.status(400).json({ error: "Identifiant d'événement invalide" })
+    }
+    try {
+        const id = encodeURIComponent(req.params.id)
+        const result = await fetchRoadmapAPI(req, `/events/${id}/vote`, { method: "POST" })
+        if (result.status >= 200 && result.status < 300) roadmapCacheExpiresAt = 0
+        return res.status(result.status).json(result.data)
+    } catch (error) {
+        console.error("Roadmap vote unavailable:", error.message)
+        return res.status(502).json({ error: "Vote temporairement indisponible" })
+    }
+})
+
+app.post("/api/roadmap/:id/reactions", roadmapWriteProtection({
+    maxActions: 20,
+    cooldown: 500
+}), async (req, res) => {
+    if (!validRoadmapEventId(req.params.id)) {
+        return res.status(400).json({ error: "Identifiant d'événement invalide" })
+    }
+    const allowedReactions = new Set([
+        "thumbs_up", "heart", "fire", "party",
+        "eyes", "lightbulb", "thinking", "thumbs_down"
+    ])
+    const reactionType = req.body?.reaction_type
+    if (typeof reactionType !== "string" || !allowedReactions.has(reactionType)) {
+        return res.status(400).json({ error: "Type de réaction invalide" })
+    }
+    try {
+        const id = encodeURIComponent(req.params.id)
+        const result = await fetchRoadmapAPI(req, `/events/${id}/reactions`, {
+            method: "POST",
+            body: { reaction_type: reactionType }
+        })
+        if (result.status >= 200 && result.status < 300) roadmapCacheExpiresAt = 0
+        return res.status(result.status).json(result.data)
+    } catch (error) {
+        console.error("Roadmap reaction unavailable:", error.message)
+        return res.status(502).json({ error: "Réaction temporairement indisponible" })
+    }
+})
+
+
 // Fichiers statiques
 app.use(express.static(DIST_DIR))
 

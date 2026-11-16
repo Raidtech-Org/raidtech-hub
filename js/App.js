@@ -3,9 +3,10 @@ import Drawer from "./UI/Drawer/Drawer"
 import Home from "./UI/Home/Home"
 import Main from "./UI/Main/Main"
 import More from "./UI/More/More"
+import Roadmap from "./UI/Roadmap/Roadmap"
 import Config from "./Utils/Config"
 import { showPage } from "./Utils/DOMUtils"
-
+import { initRoadmapImageViewer } from "./UI/Roadmap/ImageViewer"
 
 export default class App {
 	static instance
@@ -22,6 +23,8 @@ export default class App {
 		this.home = new Home()
 		this.drawer = new Drawer()
 		this.more = new More()
+                this.roadmap = new Roadmap()
+                initRoadmapImageViewer()
                 this.admin = new Admin(this)
                 this.admin.init()
 

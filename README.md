@@ -22,7 +22,7 @@
 
 **Raidtech Hub** is a customized self-hosted dashboard developed as part of the Raidtech ecosystem.
 
-It provides a centralized interface to access services, manage applications and monitor infrastructure.
+It provides a centralized interface to access services, manage applications and monitor infrastructure, while bringing the Raidtech project roadmap directly into the Hub.
 
 Built around simplicity, customization and control, Raidtech Hub brings together essential tools for managing a self-hosted environment.
 
@@ -35,6 +35,10 @@ Built around simplicity, customization and control, Raidtech Hub brings together
 | 📊 Monitoring | Uptime Kuma integration |
 | 🔄 Synchronization | Synchronize managed monitors with the public status page |
 | 🔐 Authentication | Authentik integration through OpenID Connect |
+| 🧭 Roadmap | Browse public project updates, upcoming features and released changes |
+| 💬 Community feedback | Vote on feedback items and react to roadmap entries |
+| 🔔 Release notifications | Get an in-app indicator when new roadmap items are released |
+| 🖼️ Image viewer | Open roadmap images in an enlarged viewer |
 | 🎨 Custom UI | Personalized interface, styles and visual components |
 | 🧩 Integrations | Connected services within the Raidtech ecosystem |
 
@@ -58,6 +62,23 @@ Implemented capabilities:
 Authentication is handled through OpenID Connect (OIDC), using `openid-client`.
 
 The integration provides centralized authentication through an Authentik identity provider.
+
+### Raidtech Roadmap
+
+The Hub displays public roadmap entries from the Raidtech ecosystem through the [Raidtech Roadmap](https://roadmap.raidtech.xyz/).
+
+Implemented capabilities:
+
+- Browse public entries by status: Released, Feedback Status and Upcoming.
+- Open an entry to view its details, tags, dates and content.
+- Vote on entries in the Feedback Status category.
+- React to other roadmap entries with predefined reactions.
+- See reaction counts and the current user's interaction state.
+- Display a notification indicator when new entries are released.
+- Enlarge roadmap images in an integrated image viewer.
+- Retrieve roadmap data through a Hub API proxy with short-lived caching.
+
+Roadmap voting and reactions are available without requiring a Hub account. The Hub proxy applies origin validation, rate limits and cooldowns to write actions.
 
 ## 🛠️ Technology Stack
 
@@ -84,21 +105,22 @@ The integration provides centralized authentication through an Authentik identit
              |               |
              |  Dashboard    |
              |  Backend API  |
+             |  Roadmap UI   |
              +-------+-------+
                      |
-           +---------+---------+
-           |                   |
-           v                   v
-     +-----------+       +-----------+
-     | Authentik |       | Uptime    |
-     | OIDC      |       | Kuma      |
-     +-----------+       +-----+-----+
-                               |
-                               v
-                       +---------------+
-                       | Raidtech      |
-                       | Status Page   |
-                       +---------------+
+       +-------------+-------------+
+       |             |             |
+       v             v             v
+ +-----------+ +-----------+ +----------------+
+ | Authentik  | | Uptime    | | Raidtech       |
+ | OIDC      | | Kuma      | | Roadmap API    |
+ +-----------+ +-----+-----+ +----------------+
+                     |
+                     v
+             +---------------+
+             | Raidtech      |
+             | Status Page   |
+             +---------------+
 ```
 
 ## 📦 Installation

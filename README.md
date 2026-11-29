@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/RAIDTECH-HUB-8B5CF6?style=for-the-badge">
   <img src="https://img.shields.io/badge/SELF--HOSTED-YES-22C55E?style=for-the-badge">
   <img src="https://img.shields.io/badge/DOCKER-SUPPORTED-2496ED?style=for-the-badge&logo=docker&logoColor=white">
+  <img src="https://img.shields.io/badge/LICENSE-MIT-green?style=for-the-badge">
 </p>
 
 ---
@@ -253,13 +254,17 @@ http://127.0.0.1:4173/api/health
 
 ## 💾 Backup & Version Control
 
-Raidtech Hub source code is maintained in a private GitHub repository.
+Raidtech Hub is developed in the open and its source code is available in this public GitHub repository.
 
 **Repository:** [raidoudou/raidtech-hub](https://github.com/raidoudou/raidtech-hub)
 
 Git is used to track changes and preserve the development history.
 
 Sensitive configuration, environment files and local runtime data are excluded through `.gitignore`.
+
+## 📄 License
+
+Raidtech Hub is distributed under the [MIT License](LICENSE).
 
 ## 🧭 Project Vision
 

@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/LICENSE-MIT-green?style=for-the-badge">
 </p>
 
-<img width="1852" height="1034" alt="image" src="https://github.com/user-attachments/assets/c3fa445c-9b5a-4a73-a997-02b817b19e4c" />
+<img width="1852" height="1034" alt="image" src="https://github.com/Raidtech-Org/raidtech-hub/blob/main/screenshot.jpg" />
 
 ---
 
